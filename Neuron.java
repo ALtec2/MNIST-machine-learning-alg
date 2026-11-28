@@ -16,6 +16,7 @@ public class Neuron {
     }
 
     public double activate(double[] input){
+        this.lastInputs = input;
         double sum = bias;
         for(int i = 0; i < input.length; i++){
             sum += input[i] * weight[i];
@@ -23,13 +24,24 @@ public class Neuron {
         lastOutputs = sigmoid(sum);
         return lastOutputs;
     }
-
+ 
     public double sigmoid(double sum){
         return 1.0/(1.0 + Math.exp(-sum));
     }
 
     public double sigmoidDerivative(){
         return lastOutputs * (1.0 - lastOutputs);
+    }
+
+    public void train(double target, double learningRate){
+        double error = target - lastOutputs;
+        double gradient = error * sigmoidDerivative();
+
+        for(int i = 0; i<weight.length;i++){
+            weight[i] += learningRate*gradient*lastInputs[i];
+        }
+        bias += learningRate * gradient;
+
     }
     
 }
