@@ -33,7 +33,7 @@ public class MNISTReader {
             int magicNumber = dis.readInt();
             int numberOfImages = dis.readInt();
             label = new byte[numberOfImages];
-            for(int l = 0; l > label.length; l++){
+            for(int l = 0; l < label.length; l++){
                 label[l]= dis.readByte();
             }
         }
