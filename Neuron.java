@@ -1,81 +1,47 @@
-public class machineLearning{
-	public static void main (String[] arg){
-		byte[][][] images = MNISTReader.readImages("DATA/train-images-idx3-ubyte");
-		byte[] label = MNISTReader.readLabels("DATA/train-labels-idx1-ubyte");
-		
-		byte[][][] imagesTesting = MNISTReader.readImages("DATA/t10k-images-idx3-ubyte");
-		byte[] labelTesting = MNISTReader.readLabels("DATA/t10k-labels-idx1-ubyte");
-		double learningRate = 0.1;
+vimport java.util.Random;
+public class Neuron {
 
-		//Neuron neuron = new Neuron (784);
-		//Neuron HiddenNeuron = new Neuron (784); LATER IF I HAVE TIME
-		Neuron[] outputNeuron = new Neuron[10];
-		for( int x =0 ; x < outputNeuron.length;x++){              
-			outputNeuron[x] = new Neuron(784);
-		}
-		
-		System.out.println("Training model on MNIST images...");
+    private double[] weight;
+    private double bias;
+    private double lastOutputs;
+    private double[] lastInputs;
+    
+    public Neuron(int input){
+        weight = new double[input];
+        Random rand = new Random();
+        for(int i = 0; i < input; i++){
+            weight[i] = rand.nextDouble()*2 -1;
+        }
+        bias = rand.nextDouble() *2 -1;
+    }
 
-		int trainingSize = 60_000;
-		for(int i = 0; i < trainingSize; i++){
-			double[] input = flattenImage(images[i]);
-			int trueLabel = simplify(label[i]);
+    public double activate(double[] input){
+        this.lastInputs = input;
+        double sum = bias;
+        for(int i = 0; i < input.length; i++){
+            sum += input[i] * weight[i];
+        }
+        lastOutputs = sigmoid(sum);
+        return lastOutputs;
+    }
+ 
+    public double sigmoid(double sum){
+        return 1.0/(1.0 + Math.exp(-sum));
+    }
 
-			//train
-			for(int digit = 0; digit < 10; digit++ ){
-				double target;
-				if(digit == trueLabel){
-					target = 1.0;
-				}
-				else{
-					target = 0.0;  
-				}
-				double output = outputNeuron[digit].activate(input);
-				outputNeuron[digit].train(target,learningRate);
-				//System.out.println(output);
-			}
-		}
+    public double sigmoidDerivative(){
+        return lastOutputs * (1.0 - lastOutputs);
+    }
 
-		int testingSize = 10_000;
-		for(int i = 0; i < testingSize; i++){
-			double[] input = flattenImage(imagesTesting[i]);
-			int trueLabel = simplify(labelTesting[i]);
+    public void train(double target, double learningRate){
+        double error = target - lastOutputs;
+        double gradient = error * sigmoidDerivative();
 
-			int bestDigit = 0;
-			double highestScore = -1.0;
-			for(int digit = 0; digit <10; digit++){
-				double score = outputNeuron[digit].activate(input);
-				if(score > highestScore){
-					highestScore = score;
-					bestDigit = digit;
-				}          
-			}
-			System.out.printf("Predicted: %d | Actural: %d | Confidence: %.4f%n",bestDigit,trueLabel,highestScore);
-		}
+        for(int i = 0; i<weight.length;i++){
+            weight[i] += learningRate*gradient*lastInputs[i];
+        }
+        bias += learningRate * gradient;
 
-
-
-
-
-
-	}
-
-	public static double[] flattenImage(byte[][] image){
-		int rows = image.length;      
-		int cols = image[0].length;
-		int index =0;
-
-		double[] flat = new double[rows * cols];
-		for(int r = 0; r< rows; r++){
-			for(int c = 0; c<cols;c++){
-				flat[index] = (image[r][c]& 0xFF)/255.0;
-				index++;
-			}
-		}
-		return flat;
-	}
-
-	public static int simplify(byte actural){
-		return (actural & 0xFF);
-	}
+    }
+    
 }
