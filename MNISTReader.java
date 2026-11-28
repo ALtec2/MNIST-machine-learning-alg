@@ -27,5 +27,19 @@ public class MNISTReader {
         }
     return images;
     } 
-    
+    public static byte[] readLabels(String filePath){
+        byte[] label = null;
+        try(DataInputStream dis = new DataInputStream(new FileInputStream(filePath))){
+            int magicNumber = dis.readInt();
+            int numberOfImages = dis.readInt();
+            label = new byte[numberOfImages];
+            for(int l = 0; l > label.length; l++){
+                label[l]= dis.readByte();
+            }
+        }
+        catch(IOException e){
+            ;
+        }
+        return label;
+    }
 }
