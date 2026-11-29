@@ -1,17 +1,18 @@
-vimport java.util.Random;
+import java.util.Random;
 public class Neuron {
 
     private double[] weight;
     private double bias;
     private double lastOutputs;
     private double[] lastInputs;
+    private double delta;
     
     public Neuron(int input){
         weight = new double[input];
         Random rand = new Random();
         for(int i = 0; i < input; i++){
             weight[i] = rand.nextDouble()*2 -1;
-        }
+        } 
         bias = rand.nextDouble() *2 -1;
     }
 
@@ -23,6 +24,23 @@ public class Neuron {
         }
         lastOutputs = sigmoid(sum);
         return lastOutputs;
+    }
+    public void calculateOutputDelta(double target){
+        double error = target - lastOutputs;
+        this.delta = error * lastOutputs * (1.0-lastOutputs);
+    }
+    public void calculateHiddenDelta(Neuron[] nextLayer, int myIndex){
+        double errorSum = 0.0;
+        for(Neuron nextNeuron: nextLayer){
+            errorSum += nextNeuron.weight[myIndex]*nextNeuron.delta;
+        }
+        this.delta = errorSum* lastOutputs * (1.0 - lastOutputs);
+    }
+    public void updateWeights(double learningRate){
+        for(int i = 0; i < weight.length;i++){
+            weight[i]+= learningRate * delta *lastInputs[i];
+        }
+        bias += learningRate * delta;
     }
  
     public double sigmoid(double sum){
