@@ -2,16 +2,20 @@ public class machineLearning{
 	public static void main (String[] arg){
 		byte[][][] images = MNISTReader.readImages("DATA/train-images-idx3-ubyte");
 		byte[] label = MNISTReader.readLabels("DATA/train-labels-idx1-ubyte");
-		
+		 
 		byte[][][] imagesTesting = MNISTReader.readImages("DATA/t10k-images-idx3-ubyte");
 		byte[] labelTesting = MNISTReader.readLabels("DATA/t10k-labels-idx1-ubyte");
 		double learningRate = 0.1;
 
 		//Neuron neuron = new Neuron (784);
-		//Neuron HiddenNeuron = new Neuron (784); LATER IF I HAVE TIME
-		Neuron[] outputNeuron = new Neuron[10];
-		for( int x =0 ; x < outputNeuron.length;x++){              
-			outputNeuron[x] = new Neuron(784);
+		int hiddenSize = 64;
+		Neuron[] hiddenLayer = new Neuron [hiddenSize];
+		for(int i = 0; i < hiddenSize;i++){
+			hiddenLayer[i] = new Neuron(784); 
+		}
+		Neuron[] outputLayer = new Neuron[10];
+		for( int x =0 ; x < outputLayer.length;x++){           
+			outputLayer[x] = new Neuron(hiddenSize);
 		}
 		
 		System.out.println("Training model on MNIST images...");
@@ -21,18 +25,37 @@ public class machineLearning{
 			double[] input = flattenImage(images[i]);
 			int trueLabel = simplify(label[i]);
 
-			//train
-			for(int digit = 0; digit < 10; digit++ ){
+			double[] hiddenOutputs = new double[hiddenSize];
+			
+			for(int h = 0; h< hiddenSize;h++){
+				hiddenOutputs[h] = hiddenLayer[h].activate(input);
+			}
+
+			for(int x = 0; x < 10; x++){
+				outputLayer[x].activate(hiddenOutputs);
+			}
+
+			for(int x = 0; x < 10; x++){
 				double target;
-				if(digit == trueLabel){
+				if(x == trueLabel){
 					target = 1.0;
 				}
 				else{
 					target = 0.0;  
 				}
-				double output = outputNeuron[digit].activate(input);
-				outputNeuron[digit].train(target,learningRate);
-				//System.out.println(output);
+				outputLayer[x].calculateOutputDelta(target);
+			}
+
+			for(int h = 0; h< hiddenSize;h++){
+				outputLayer[0].getClass();//
+				hiddenLayer[h].calculateHiddenDelta(outputLayer,h);
+			}
+
+			for(int h = 0; h< hiddenSize;h++){
+				hiddenLayer[h].updateWeights(learningRate);
+			}
+			for(int x = 0; x <10; x++){
+				outputLayer[x].updateWeights(learningRate);
 			}
 		}
 
@@ -41,10 +64,17 @@ public class machineLearning{
 			double[] input = flattenImage(imagesTesting[i]);
 			int trueLabel = simplify(labelTesting[i]);
 
+			double[] hiddenOutputs = new double[hiddenSize];
+
+
+			for(int h = 0; h<hiddenSize;h++){
+				hiddenOutputs[h] = hiddenLayer[h].activate(input);
+			}
+
 			int bestDigit = 0;
 			double highestScore = -1.0;
 			for(int digit = 0; digit <10; digit++){
-				double score = outputNeuron[digit].activate(input);
+				double score = outputLayer[digit].activate(hiddenOutputs);
 				if(score > highestScore){
 					highestScore = score;
 					bestDigit = digit;
