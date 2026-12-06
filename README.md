@@ -12,6 +12,9 @@
 ## How to run
 - Just click on the demo link here: [https://altecs.itch.io/neural-networking-w-java](https://altecs.itch.io/neural-networking-w-java)
 - Download and sit for 2 minutes as it trains the model :)
+- Then you can use the number pad to test it.
+# Disclamer
+- It does have trouble with some numbers
 
 ## How I made it
 
