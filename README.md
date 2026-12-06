@@ -11,17 +11,7 @@
 
 ## How to run
 - Just click on the demo link here: [https://altecs.itch.io/neural-networking-w-java](https://altecs.itch.io/neural-networking-w-java)
-- The first one is the .jar file the one I would use
-(For mac)
-- open terminal
-- cd path\to\YourFolder (where the document is)
-- java -jar machineLearning.jar
-
-- The second file is if for terra's reviewers
-- - since it needs to be a dmg file(or so I have been told) here is yours
-  - Idk how you run it
-
-- The last one is just a zip file if you want the data(bc I found it hard to get)
+- Download and sit for 2 minutes as it trains the model :)
 
 ## How I made it
 
